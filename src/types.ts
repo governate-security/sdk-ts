@@ -88,7 +88,8 @@ export interface HistoryEvent {
 export interface Account {
   id: string;
   email: string;
-  kind: 'member' | 'guest';
+  /** A person who protects files, a person who only opens them, or a program acting through API keys. */
+  kind: 'member' | 'guest' | 'program';
   is_admin: boolean;
   disabled: boolean;
 }

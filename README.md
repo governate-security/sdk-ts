@@ -34,9 +34,14 @@ It follows the same interface as the [Go SDK](https://github.com/governate-secur
 
 A refusal throws a `GovernateError` whose `message` is the installation's own sentence, with `status` and shorthands such as `notFound`, `forbidden` and `revoked`.
 
+## Getting a key
+
+An administrator of your installation makes one: **Licence**, **Capabilities**, switch on **API and SDK**; then **Programs**, **New program**, **New key**. A key is held to what it was given (read, protect, open, share, hand over and revoke, administration), and a request outside that is refused with a sentence naming what was missing.
+
+The licence has to include the API and SDK capability. Keys arrive with the Governate release after 0.1.9.
+
 ## Not here yet
 
-- **API keys.** The product does not issue keys for programs yet. Until it does, the `key` is a sign-in token from the command-line tool or an agent token. The interface will not change when keys arrive.
 - **Showing a protected file inside your own page**: a ticket from your backend, and an element that frames the file for the people it is shared with.
 - **Webhooks**: checking a delivery's signature.
 - **Local encryption**: protecting a file before it leaves your program, for installations that never accept a readable file. It will use the same encryption code as the Go SDK, shipped ready-made inside this package and loaded only when you turn it on. You will not need Go.
