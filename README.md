@@ -2,6 +2,10 @@
 
 Work with a [Governate](https://v2.governate.com) installation, your organisation's own server for protecting documents, from TypeScript or JavaScript. It runs on a server (Node 20 or later, Deno, Bun) and in a browser, and has no dependencies.
 
+```
+npm install @governate/sdk
+```
+
 ```ts
 import { Governate } from '@governate/sdk';
 
@@ -38,7 +42,7 @@ A refusal throws a `GovernateError` whose `message` is the installation's own se
 
 An administrator of your installation makes one: **Licence**, **Capabilities**, switch on **API and SDK**; then **Programs**, **New program**, **New key**. A key is held to what it was given (read, protect, open, share, hand over and revoke, administration), and a request outside that is refused with a sentence naming what was missing.
 
-The licence has to include the API and SDK capability. Keys arrive with the Governate release after 0.1.9.
+The licence has to include the API and SDK capability. Keys need Governate 0.1.10 or later.
 
 ## Not here yet
 

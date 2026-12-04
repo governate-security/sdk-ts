@@ -1,9 +1,19 @@
 {
   "name": "@governate/sdk",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Work with a Governate installation from TypeScript or JavaScript: protect files, share them, set what readers may do.",
   "license": "Apache-2.0",
-  "private": true,
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://v2.governate.com/sdk",
+  "keywords": [
+    "governate",
+    "document protection",
+    "encryption",
+    "post-quantum",
+    "sdk"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -24,7 +34,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "prepublishOnly": "npm run check && npm test && npm run build"
   },
   "repository": {
     "type": "git",
