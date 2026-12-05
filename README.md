@@ -34,19 +34,20 @@ It follows the same interface as the [Go SDK](https://github.com/governate-secur
 | `policies()`, `applyPolicy(id, name)` | The organisation's policies; give a file one's permissions. |
 | `history(id)` | Everything that happened to a file. |
 | `transferOwnership(id, email)`, `revoke(id)` | Hand a file over, or stop everyone from opening it. |
+| `viewTicket(id, email)` | A one-time ticket that shows a file in your own page, to its owner or someone it is shared with, through the installation's `<governate-file>` element. The installation decides whether that person may see it now, and the view counts as their opening it. |
 | `whoami()` | The account the key acts as. |
 
 A refusal throws a `GovernateError` whose `message` is the installation's own sentence, with `status` and shorthands such as `notFound`, `forbidden` and `revoked`.
 
 ## Getting a key
 
-An administrator of your installation makes one: **Licence**, **Capabilities**, switch on **API and SDK**; then **Programs**, **New program**, **New key**. A key is held to what it was given (read, protect, open, share, hand over and revoke, administration), and a request outside that is refused with a sentence naming what was missing.
+An administrator of your installation makes one: account menu, **Account**, **Capabilities**, switch on **API and SDK**; then **Programs**, **New program**, **New key**. A key is held to what it was given (read, protect, open, share, hand over and revoke, administration), and a request outside that is refused with a sentence naming what was missing.
 
 The licence has to include the API and SDK capability. Keys need Governate 0.1.10 or later.
 
 ## Not here yet
 
-- **Showing a protected file inside your own page**: a ticket from your backend, and an element that frames the file for the people it is shared with.
+- **Devices.** The Go SDK can make a program one of the installation's devices, with its own keys, so that every request is signed and the key alone opens nothing. This library cannot yet. On an installation that releases files only to approved devices, `original()` is therefore refused; everything else works.
 - **Webhooks**: checking a delivery's signature.
 - **Local encryption**: protecting a file before it leaves your program, for installations that never accept a readable file. It will use the same encryption code as the Go SDK, shipped ready-made inside this package and loaded only when you turn it on. You will not need Go.
 

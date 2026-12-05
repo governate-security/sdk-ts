@@ -125,3 +125,14 @@ test('a key is never sent without encryption, and a file ID cannot carry a path'
   await assert.rejects(gv.file('../admin/users'), /32 hexadecimal/);
   assert.equal(seen.length, 0);
 });
+
+test('a view ticket is asked for the person looking', async () => {
+  const { gv, seen } = installation([
+    { json: { ticket: 't-1', expires: '2026-12-06T10:00:00Z' } },
+    { status: 403, json: { error: 'dave@example.com is neither the owner of this file nor one it is shared with' } },
+  ]);
+  assert.equal(await gv.viewTicket(FILE, 'dana@example.com'), 't-1');
+  assert.equal(`${seen[0].method} ${seen[0].url}`, `POST https://docs.example.com/api/v1/files/${FILE}/tickets`);
+  assert.deepEqual(seen[0].body, { email: 'dana@example.com' });
+  await assert.rejects(gv.viewTicket(FILE, 'dave@example.com'), (err: GovernateError) => err.forbidden);
+});

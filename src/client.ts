@@ -113,6 +113,19 @@ export class Governate {
     return (await this.#json<{ events: HistoryEvent[] }>('GET', `/files/${segment(id)}/events`)).events;
   }
 
+  /**
+   * A ticket that shows a file, in a page of your own, to one person: its
+   * owner or someone it is shared with. The installation checks the file's
+   * permissions for that person, and the view counts as their opening it.
+   * Hand the ticket to the page's <governate-file> element. It works once,
+   * within a minute: ask for one each time the page is drawn. Refused (a
+   * forbidden GovernateError) when the person may not see the file now.
+   * The key needs the right to show files.
+   */
+  async viewTicket(id: string, email: string): Promise<string> {
+    return (await this.#json<{ ticket: string }>('POST', `/files/${segment(id)}/tickets`, { email })).ticket;
+  }
+
   /** Stops everyone, the owner included, from opening a file again. This cannot be undone. */
   async revoke(id: string): Promise<void> {
     await this.#send('POST', `/files/${segment(id)}/revoke`, {});
