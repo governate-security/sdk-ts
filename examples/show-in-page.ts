@@ -9,14 +9,18 @@
 //   export GOVERNATE_ADDRESS=https://docs.example.com
 //   export GOVERNATE_KEY=gvk_...   # a key that may sign people in and show them files
 //   export GOVERNATE_FILE=0123...  # the file's ID; it must be shared with the program
-//   export PUBLIC_URL=http://localhost:8000   # where browsers reach this website
+//   export PUBLIC_URL=https://example.trycloudflare.com   # this website's https address
 //   node examples/show-in-page.ts
+//
+// It listens on 127.0.0.1:8000. To give it an https address from your own
+// computer, start a tunnel to it and use the address the tunnel prints:
+//
+//   cloudflared tunnel --url http://127.0.0.1:8000
+//   ngrok http 8000
 //
 // Under Programs, set up the program's website: PUBLIC_URL among its
 // websites, and PUBLIC_URL/auth/callback among its sign-in return
-// addresses. Office files, PDFs and images show only in https pages, so to
-// see those, serve this over https (a tunnel will do) and use that address
-// as PUBLIC_URL.
+// addresses.
 
 import { randomBytes } from 'node:crypto';
 import { createServer, type ServerResponse } from 'node:http';
@@ -28,9 +32,12 @@ if (!address || !key || !file) {
   console.error('set GOVERNATE_ADDRESS, GOVERNATE_KEY and GOVERNATE_FILE');
   process.exit(2);
 }
-const publicUrl = (process.env.PUBLIC_URL ?? 'http://localhost:8000').replace(/\/$/, '');
+const publicUrl = (process.env.PUBLIC_URL ?? '').replace(/\/$/, '');
+if (!publicUrl.startsWith('https://')) {
+  console.error("set PUBLIC_URL to this website's https address, for example a tunnel's");
+  process.exit(2);
+}
 const callback = `${publicUrl}/auth/callback`;
-const secure = publicUrl.startsWith('https://');
 const gv = new Governate({ address, key });
 
 // The people signed in to this website, by the cookie that names their
@@ -40,7 +47,7 @@ const sessions = new Map<string, Person>();
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const random = () => randomBytes(16).toString('hex');
 const cookie = (name: string, value: string, maxAge: number) =>
-  `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`;
+  `${name}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; SameSite=Lax; Secure`;
 const cookies = (header = '') => Object.fromEntries(header.split(';').map((c) => c.trim().split('=')).filter((c) => c.length === 2));
 const page = (res: ServerResponse, body: string) => res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(`<!doctype html>
 <meta charset="utf-8">
@@ -120,4 +127,4 @@ createServer(async (req, res) => {
     console.error(err);
     res.writeHead(502).end(err instanceof Error ? err.message : 'the installation could not be reached');
   }
-}).listen(8000, 'localhost', () => console.log(`listening on http://localhost:8000; people reach it at ${publicUrl}`));
+}).listen(8000, '127.0.0.1', () => console.log(`listening on 127.0.0.1:8000; open ${publicUrl}`));
