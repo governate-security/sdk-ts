@@ -11,7 +11,7 @@
 //   open http://localhost:8000/?as=dana@example.com
 //
 // The installation must name this website among those that may show files
-// (governate-install, "Websites that may show files").
+// (Settings, "Websites that may show files").
 //
 // The API key says "this is the portal program" and shows nothing by
 // itself. Your own sign-in says who is looking (here ?as=, so that the
