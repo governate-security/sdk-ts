@@ -136,3 +136,34 @@ test('a view ticket is asked for the person looking', async () => {
   assert.deepEqual(seen[0].body, { email: 'dana@example.com' });
   await assert.rejects(gv.viewTicket(FILE, 'dave@example.com'), (err: GovernateError) => err.forbidden);
 });
+
+test('a person signs in through the installation, and is shown files by their token', async () => {
+  const { gv, seen } = installation([
+    { json: { id: 'p1', email: 'portal@program', kind: 'program', is_admin: false, disabled: false } },
+    { json: { person: 'gvp_x', email: 'dana@example.com', expires: '2026-12-06T20:00:00Z' } },
+    { json: { ticket: 'p1.t' } },
+    { status: 401, json: { error: 'sign them in again' } },
+    { status: 204 },
+  ]);
+  const where = new URL(await gv.signInUrl('https://portal.example.com/cb', 's&1'));
+  assert.equal(where.origin + where.pathname, 'https://docs.example.com/oauth/authorize');
+  assert.deepEqual(Object.fromEntries(where.searchParams), { response_type: 'code', client_id: 'p1', redirect_uri: 'https://portal.example.com/cb', state: 's&1' });
+  await gv.signInUrl('https://portal.example.com/cb', 's2');
+  assert.equal(seen.length, 1, 'the program is asked for once');
+
+  const person = await gv.signIn('c1', 'https://portal.example.com/cb');
+  assert.equal(person.email, 'dana@example.com');
+  assert.deepEqual(seen[1].body, { code: 'c1', redirect_uri: 'https://portal.example.com/cb' });
+  assert.equal(seen[1].url, 'https://docs.example.com/api/v1/signin/token');
+
+  assert.equal(await gv.ticketFor(FILE, person.person), 'p1.t');
+  assert.deepEqual(seen[2].body, { person: 'gvp_x' });
+  await assert.rejects(gv.ticketFor(FILE, 'gvp_old'), (err: GovernateError) => err.unauthorized);
+  await gv.signOut(person.person);
+  assert.deepEqual(seen[4].body, { person: 'gvp_x' });
+});
+
+test("a person's own key cannot make a sign-in address", async () => {
+  const { gv } = installation([{ json: { id: 'u1', email: 'dana@example.com', kind: 'member', is_admin: false, disabled: false } }]);
+  await assert.rejects(gv.signInUrl('https://x.example/cb', 's'), /not a program/);
+});

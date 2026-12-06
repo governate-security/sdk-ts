@@ -4,4 +4,4 @@
 export { Governate } from './client.ts';
 export type { Options, ProtectOptions } from './client.ts';
 export { GovernateError } from './errors.ts';
-export type { Account, FileInfo, HistoryEvent, Permissions, Policy, Share } from './types.ts';
+export type { Account, FileInfo, HistoryEvent, Permissions, Person, Policy, Share } from './types.ts';

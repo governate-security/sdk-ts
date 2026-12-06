@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { GovernateError } from './errors.ts';
-import type { Account, FileInfo, HistoryEvent, Permissions, Policy, Share } from './types.ts';
+import type { Account, FileInfo, HistoryEvent, Permissions, Person, Policy, Share } from './types.ts';
 
 /** How to reach an installation. */
 export interface Options {
@@ -35,6 +35,7 @@ export class Governate {
   readonly address: string;
   readonly #key: string;
   readonly #fetch: typeof fetch;
+  #program = '';
 
   constructor(options: Options) {
     let parsed: URL;
@@ -113,9 +114,61 @@ export class Governate {
     return (await this.#json<{ events: HistoryEvent[] }>('GET', `/files/${segment(id)}/events`)).events;
   }
 
+  // ---- people signing in to your website ----
+
   /**
-   * A ticket that shows a file, in a page of your own, to one person: its
-   * owner or someone it is shared with. The installation checks the file's
+   * Where to send a person to sign in to your website through the
+   * installation, like "Sign in with Google". `redirectUri` must be one of
+   * the program's sign-in return addresses, set under Programs; `state` is
+   * a value of your own that comes back unchanged, to check it is the same
+   * browser (a random value kept in a cookie). The person returns to
+   * `redirectUri` with `?code=...&state=...`, or `?error=access_denied` if
+   * they chose not to; pass the code to `signIn`.
+   */
+  async signInUrl(redirectUri: string, state: string): Promise<string> {
+    if (!this.#program) {
+      const me = await this.whoami();
+      if (me.kind !== 'program') {
+        throw new GovernateError(0, "people sign in to a program's website, and this key is not a program's");
+      }
+      this.#program = me.id;
+    }
+    const q = new URLSearchParams({ response_type: 'code', client_id: this.#program, redirect_uri: redirectUri, state });
+    return `${this.address}/oauth/authorize?${q}`;
+  }
+
+  /**
+   * Exchanges the code a person came back with for who they are. The code
+   * works once, within a minute, with the same `redirectUri`. The key needs
+   * the right to sign people in and show them files.
+   */
+  async signIn(code: string, redirectUri: string): Promise<Person> {
+    return this.#json<Person>('POST', '/signin/token', { code, redirect_uri: redirectUri });
+  }
+
+  /** Ends a person's sign-in, when they sign out of your website. */
+  async signOut(person: string): Promise<void> {
+    await this.#send('POST', '/signin/end', { person });
+  }
+
+  /**
+   * A ticket that shows a file, in a page of your own, to the person who
+   * signed in (`Person.person`). The installation checks the file's
+   * permissions for them, and the view counts as their opening it. Hand it
+   * to the page's <governate-file> element; it works once, within a minute.
+   * Refused as unauthorized when their sign-in has ended (sign them in
+   * again), and as forbidden when they may not see the file now.
+   */
+  async ticketFor(id: string, person: string): Promise<string> {
+    return (await this.#json<{ ticket: string }>('POST', `/files/${segment(id)}/tickets`, { person })).ticket;
+  }
+
+  /**
+   * A ticket that shows a file, in a page of your own, to one person named
+   * by email address on the program's word: its owner or someone it is
+   * shared with. Only for a program an administrator lets say who is
+   * looking; a program whose people sign in through the installation uses
+   * `ticketFor`. The installation checks the file's
    * permissions for that person, and the view counts as their opening it.
    * Hand the ticket to the page's <governate-file> element. It works once,
    * within a minute: ask for one each time the page is drawn. Refused (a

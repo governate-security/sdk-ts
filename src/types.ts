@@ -85,6 +85,19 @@ export interface HistoryEvent {
 }
 
 /** The account the key acts as. */
+/**
+ * Someone who signed in to your website through the installation. Keep
+ * `person` on your server, in their session: it is the installation's own
+ * word on who they are, and asks for tickets that show them files
+ * (`ticketFor`). It lasts a working day.
+ */
+export interface Person {
+  person: string;
+  email: string;
+  /** When the sign-in ends, as an ISO 8601 time. */
+  expires: string;
+}
+
 export interface Account {
   id: string;
   email: string;

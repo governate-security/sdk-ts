@@ -34,7 +34,9 @@ It follows the same interface as the [Go SDK](https://github.com/governate-secur
 | `policies()`, `applyPolicy(id, name)` | The organisation's policies; give a file one's permissions. |
 | `history(id)` | Everything that happened to a file. |
 | `transferOwnership(id, email)`, `revoke(id)` | Hand a file over, or stop everyone from opening it. |
-| `viewTicket(id, email)` | A one-time ticket that shows a file in your own page, to its owner or someone it is shared with, through the installation's `<governate-file>` element. The installation decides whether that person may see it now, and the view counts as their opening it. |
+| `signInUrl(redirectUri, state)`, `signIn(code, redirectUri)`, `signOut(person)` | People sign in to your website through the installation, like "Sign in with Google", and your server receives their person token. |
+| `ticketFor(id, person)` | A one-time ticket that shows a file in your own page, to the person who signed in, through the installation's `<governate-file>` element. The installation decides whether that person may see it now, and the view counts as their opening it. |
+| `viewTicket(id, email)` | The same, naming the person by email, for a program an administrator lets say who is looking. |
 | `whoami()` | The account the key acts as. |
 
 A refusal throws a `GovernateError` whose `message` is the installation's own sentence, with `status` and shorthands such as `notFound`, `forbidden` and `revoked`.
